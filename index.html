@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>도시철도 통신설비 장애 조치 이력 관리</title>
+  <style>
+    :root {
+      --primary: #2f80ed;
+      --primary-dark: #1f5fb8;
+      --primary-soft: #e8f3ff;
+      --bg: #f4f8fc;
+      --panel: #ffffff;
+      --line: #dce7f3;
+      --text: #243447;
+      --muted: #6b7c8f;
+      --gray: #eef3f8;
+      --green: #dff7e9;
+      --green-text: #177245;
+      --yellow: #fff3cd;
+      --yellow-text: #8a6200;
+      --red: #ffe3e3;
+      --red-text: #b42318;
+      --blue: #e3f2fd;
+      --blue-text: #155fa0;
+      --shadow: 0 10px 28px rgba(31, 95, 184, 0.08);
+      --radius: 16px;
+      --pie-1: #7db8ff;
+      --pie-2: #8fd8c8;
+      --pie-3: #ffd166;
+      --pie-4: #ff9aa2;
+      --pie-5: #c7b9ff;
+      --pie-6: #9be7a8;
+      --pie-7: #ffb86b;
+      --pie-8: #a5d8ff;
+      --pie-9: #d0ebff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #f7fbff 0%, #edf4fb 100%);
+      color: var(--text);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    .app {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    header {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 24px 28px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.9px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .save-status {
+      min-width: 250px;
+      text-align: right;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .summary-card .label {
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .summary-card .value {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.7px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      width: auto;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .layout-wide {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      letter-spacing: -0.4px;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 16px;
+      letter-spacing: -0.2px;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 6px;
+      font-weight: 800;
+      color: #334;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cad8e6;
+      border-radius: 11px;
+      padding: 10px 11px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.14);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-weight: 900;
+      cursor: pointer;
+      background: var(--gray);
+      color: var(--text);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    button.primary:hover { background: var(--primary-dark); }
+    button.danger { background: #e03131; color: #fff; }
+    button.soft { background: var(--primary-soft); color: var(--primary-dark); }
+    button.success { background: #1f9d55; color: #fff; }
+    button.warning { background: #f59f00; color: #fff; }
+
+    .filters {
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .result-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 12px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      max-height: 520px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1160px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #edf2f7;
+      padding: 10px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f1f6fc;
+      color: #334;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    td { line-height: 1.35; }
+
+    tr.row-done { background: rgba(223, 247, 233, 0.45); }
+    tr.row-progress { background: rgba(255, 243, 205, 0.42); }
+    tr.row-recheck { background: rgba(255, 227, 227, 0.48); }
+    tr.row-registered { background: rgba(227, 242, 253, 0.42); }
+    tr.row-major td:first-child { border-left: 5px solid #e03131; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .badge.done { background: var(--green); color: var(--green-text); }
+    .badge.progress { background: var(--yellow); color: var(--yellow-text); }
+    .badge.recheck { background: var(--red); color: var(--red-text); }
+    .badge.registered { background: var(--blue); color: var(--blue-text); }
+    .badge.major { background: #e03131; color: #fff; }
+    .badge.normal { background: #e7f0ff; color: #1f5fb8; }
+    .badge.minor { background: #edf2f7; color: #445; }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 150px;
+    }
+
+    .row-actions button {
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
+    .calendar-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .month-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-control button {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      font-size: 22px;
+    }
+
+    #monthTitle {
+      min-width: 160px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 950;
+      letter-spacing: -0.6px;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .weekday {
+      text-align: center;
+      font-weight: 900;
+      color: var(--muted);
+      padding: 8px 0;
+    }
+
+    .day {
+      min-height: 116px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .day:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+      border-color: #a8cbf5;
+    }
+
+    .day.other {
+      opacity: .42;
+      background: #f8fafc;
+    }
+
+    .day.today {
+      border: 2px solid var(--primary);
+    }
+
+    .day.selected {
+      border: 2px solid #1f5fb8;
+      background: #f0f7ff;
+    }
+
+    .date-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 950;
+    }
+
+    .date-row small {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .count-pill {
+      margin-top: auto;
+      align-self: flex-start;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-weight: 950;
+    }
+
+    .count-pill.zero {
+      background: #f2f5f8;
+      color: #9aa7b5;
+    }
+
+    .selected-list {
+      max-height: 610px;
+      overflow: auto;
+    }
+
+    .fault-detail {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: #fbfdff;
+    }
+
+    .fault-detail h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      letter-spacing: -0.2px;
+    }
+
+    .fault-detail p {
+      margin: 5px 0;
+      line-height: 1.5;
+      color: #3b4b5e;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .chart {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 130px 1fr 54px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .bar-label {
+      font-weight: 800;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      background: #edf4fb;
+      border-radius: 999px;
+      height: 24px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      min-width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9ed0ff, #2f80ed);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 7px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .pie-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .pie {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: #edf4fb;
+      border: 1px solid var(--line);
+      box-shadow: inset 0 0 0 28px #fff;
+      margin: 0 auto;
+    }
+
+    .pie-empty {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-weight: 900;
+      background: #edf4fb;
+    }
+
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .legend-item {
+      display: grid;
+      grid-template-columns: 14px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      font-weight: 850;
+    }
+
+    .legend-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+    }
+
+    .legend-value {
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .report-box {
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      white-space: pre-wrap;
+      line-height: 1.65;
+      min-height: 220px;
+      max-height: 520px;
+      overflow: auto;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .notice {
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .hidden { display: none !important; }
+
+    .empty {
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .template-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 1150px) {
+      .cards { grid-template-columns: repeat(3, 1fr); }
+      .layout, .stats-grid, .data-grid, .pie-layout { grid-template-columns: 1fr; }
+      .filter-grid { grid-template-columns: repeat(2, 1fr); }
+      header { align-items: flex-start; flex-direction: column; }
+      .save-status { text-align: left; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      header, .cards, .tabs, .btn-row, .filters, .table-wrap, .data-grid, .calendar, .calendar-toolbar, .no-print { display: none !important; }
+      .app { padding: 0; }
+      .tab-panel { display: block !important; }
+      .card { box-shadow: none; border: 0; }
+      .report-box { border: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>도시철도 통신설비 장애 조치 이력 관리</h1>
+        <p>엑셀 업로드 기반으로 장애 이력을 등록하고, 캘린더·통계·보고서·백업을 한 파일에서 관리합니다.</p>
+      </div>
+      <div class="save-status">
+        <div id="todayText"></div>
+        <div id="saveStatus">저장 상태: -</div>
+      </div>
+    </header>
+
+    <section class="cards">
+      <div class="card summary-card"><div class="label">전체 장애</div><div class="value" id="sumTotal">0</div></div>
+      <div class="card summary-card"><div class="label">완료</div><div class="value" id="sumDone">0</div></div>
+      <div class="card summary-card"><div class="label">미완료</div><div class="value" id="sumUndone">0</div></div>
+      <div class="card summary-card"><div class="label">중대 장애</div><div class="value" id="sumMajor">0</div></div>
+      <div class="card summary-card"><div class="label">재점검 필요</div><div class="value" id="sumRecheck">0</div></div>
+      <div class="card summary-card"><div class="label">재발 장애</div><div class="value" id="sumRecurring">0</div></div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="calendar">캘린더</button>
+      <button class="tab-btn" data-tab="list">장애 목록</button>
+      <button class="tab-btn" data-tab="stats">통계/보고서</button>
+      <button class="tab-btn" data-tab="data">엑셀/백업</button>
+    </nav>
+
+    <section id="tab-calendar" class="tab-panel active">
+      <div class="layout">
+        <main class="card">
+          <div class="calendar-toolbar">
+            <h2 style="margin:0;">캘린더 조회</h2>
+            <div class="month-control">
+              <button id="prevMonthBtn">‹</button>
+              <div id="monthTitle"></div>
+              <button id="nextMonthBtn">›</button>
+            </div>
+          </div>
+          <div class="calendar" id="calendar"></div>
+        </main>
+
+        <aside class="card">
+          <h2 id="selectedDateTitle">선택 일자 내용</h2>
+          <div class="notice" style="margin-bottom:12px;">캘린더의 날짜를 클릭하면 해당 일자의 장애 내용이 표시됩니다.</div>
+          <div class="selected-list" id="selectedDateList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="tab-list" class="tab-panel">
+      <div class="layout-wide">
+        <main class="card">
+          <h2>장애 목록</h2>
+          <div class="filters">
+            <div class="filter-grid">
+              <div>
+                <label for="filterStart">시작일</label>
+                <input type="date" id="filterStart" />
+              </div>
+              <div>
+                <label for="filterEnd">종료일</label>
+                <input type="date" id="filterEnd" />
+              </div>
+              <div>
+                <label for="filterLine">노선</label>
+                <select id="filterLine"></select>
+              </div>
+              <div>
+                <label for="filterFacility">설비</label>
+                <select id="filterFacility"></select>
+              </div>
+              <div>
+                <label for="filterStatus">상태</label>
+                <select id="filterStatus"></select>
+              </div>
+              <div>
+                <label for="filterGrade">등급</label>
+                <select id="filterGrade"></select>
+              </div>
+              <div>
+                <label for="filterRecurring">재발</label>
+                <select id="filterRecurring">
+                  <option value="전체">전체</option>
+                  <option value="예">예</option>
+                  <option value="아니오">아니오</option>
+                </select>
+              </div>
+              <div>
+                <label for="filterKeyword">키워드</label>
+                <input id="filterKeyword" placeholder="위치, 증상, 원인, 조치 검색" />
+              </div>
+              <div class="btn-row" style="margin:0;">
+                <button type="button" class="soft" id="resetFilterBtn">필터 초기화</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-bar">
+            <span id="resultCount">검색 결과: 0건</span>
+            <span>체크한 항목은 보고서/선택 다운로드에 사용됩니다.</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="checkAll" /></th>
+                  <th>장애일자</th>
+                  <th>시간</th>
+                  <th>노선</th>
+                  <th>역사/위치</th>
+                  <th>설비</th>
+                  <th>등급</th>
+                  <th>상태</th>
+                  <th>장애 증상</th>
+                  <th>담당자</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody id="faultTableBody"></tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section id="tab-stats" class="tab-panel">
+      <div class="stats-grid">
+        <div class="card">
+          <h2>설비 구분 원그래프</h2>
+          <div class="notice" style="margin-bottom:14px;">현재 검색/필터 결과 기준으로 설비별 비중을 즉시 확인합니다.</div>
+          <div class="pie-layout">
+            <div class="pie" id="facilityPie"></div>
+            <div class="legend" id="facilityPieLegend"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>월별 장애 건수</h2>
+          <div class="chart" id="monthChart"></div>
+        </div>
+        <div class="card">
+          <h2>역사/위치별 장애 TOP 10</h2>
+          <div class="chart" id="locationChart"></div>
+        </div>
+        <div class="card">
+          <h2>등급/상태별 장애 건수</h2>
+          <div class="chart" id="gradeStatusChart"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h2>보고서 문장 자동 생성</h2>
+        <div class="notice">장애 목록에서 체크한 항목 또는 각 행의 보고서 버튼으로 보고서 문장을 생성할 수 있습니다.</div>
+        <div class="btn-row">
+          <button class="primary" id="generateSelectedReportBtn">선택 항목 보고서 생성</button>
+          <button class="soft" id="copyReportBtn">보고서 복사</button>
+          <button class="soft" id="printReportBtn">보고서 인쇄</button>
+          <button class="soft" id="downloadReportTxtBtn">TXT 다운로드</button>
+        </div>
+        <div class="report-box" id="reportBox">선택된 장애가 없습니다.</div>
+      </div>
+    </section>
+
+    <section id="tab-data" class="tab-panel">
+      <div class="data-grid">
+        <div class="card">
+          <h2>엑셀 업로드 등록</h2>
+          <div class="notice">
+            장애 이력 등록은 엑셀 파일 업로드로만 진행합니다. 먼저 템플릿을 내려받아 작성한 뒤 업로드하세요.
+          </div>
+          <div class="template-box">
+            <div>
+              <strong>업로드용 템플릿</strong><br>
+              <span style="color:var(--muted);">필수 컬럼이 포함된 xlsx 파일입니다.</span>
+            </div>
+            <button class="soft" id="downloadTemplateBtn">템플릿 다운로드</button>
+          </div>
+          <h3>엑셀 파일 선택</h3>
+          <input type="file" id="xlsxUploadInput" accept=".xlsx" />
+          <div class="btn-row">
+            <button class="success" id="uploadXlsxBtn">엑셀 업로드 적용</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>엑셀 다운로드</h2>
+          <div class="notice">
+            전체, 검색 결과, 선택 항목을 xlsx로 다운로드할 수 있습니다.
+          </div>
+          <div class="btn-row">
+            <button class="primary" id="downloadAllXlsxBtn">전체 엑셀 다운로드</button>
+            <button class="soft" id="downloadFilteredXlsxBtn">검색 결과 다운로드</button>
+            <button class="soft" id="downloadSelectedXlsxBtn">선택 항목 다운로드</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>JSON 백업/복원</h2>
+          <div class="notice">
+            localStorage 데이터는 브라우저에 저장됩니다. PC 변경, 브라우저 초기화에 대비해 JSON 백업을 권장합니다.
+          </div>
+          <div class="btn-row">
+            <button class="primary" id="downloadJsonBtn">JSON 백업 다운로드</button>
+            <button class="soft" id="loadJsonBtn">JSON 백업 불러오기</button>
+            <input type="file" id="jsonUploadInput" accept=".json" class="hidden" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>샘플/초기화</h2>
+          <div class="notice">
+            샘플 데이터는 10건이 기본 포함되어 있습니다. 실제 사용 전 삭제하거나 전체 초기화를 할 수 있습니다.
+          </div>
+          <div class="btn-row">
+            <button class="soft" id="removeSampleBtn">샘플 데이터 삭제</button>
+            <button class="danger" id="resetAllBtn">전체 데이터 초기화</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>프로그램 정보</h2>
+          <div class="notice" id="programInfo"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "communicationFaultManager.calendar.v2";
+
+    const DEFAULT_SETTINGS = {
+      lines: ["1호선", "2호선", "3호선", "기타"],
+      facilities: ["화상설비", "방송설비", "전화교환", "객실화상", "UPS", "네트워크 스위치", "전송설비", "무선설비", "서버", "기타"],
+      grades: ["경미", "보통", "중대"],
+      statuses: ["접수", "조치중", "완료", "재점검 필요"]
+    };
+
+    const SAMPLE_FAULTS = [
+      {
+        id: "sample-001", isSample: true, faultDate: "2026-06-03", startTime: "09:10", endTime: "10:25", durationMinutes: 75,
+        line: "3호선", location: "서문시장역 통신기계실", facility: "화상설비", grade: "보통",
+        symptom: "관리역 CCTV 영상 일부 끊김 발생", cause: "NVR 저장망 포트 속도 불일치 의심",
+        action: "스위치 포트 링크 상태 확인 및 NVR 재기동 후 정상화", parts: "해당 없음", manager: "권우진",
+        status: "완료", isRecurring: "아니오", followUp: "동일 증상 재발 시 저장망 포트 속도 및 트래픽 확인", note: "관제 영상은 정상",
+        createdAt: "2026-06-03 10:30:00", updatedAt: "2026-06-03 10:30:00"
+      },
+      {
+        id: "sample-002", isSample: true, faultDate: "2026-06-04", startTime: "13:20", endTime: "14:05", durationMinutes: 45,
+        line: "2호선", location: "반월당역 대합실", facility: "방송설비", grade: "중대",
+        symptom: "대합실 안내방송 미출력", cause: "AMP 출력부 또는 라인 이상 추정",
+        action: "AMP 상태 및 라인체커 확인, 예비 채널 절체 후 출력 정상 확인", parts: "예비 AMP 채널", manager: "권우진",
+        status: "재점검 필요", isRecurring: "예", followUp: "정기점검 시 대합실 스피커 라인 및 AMP 출력 재확인", note: "화재방송 연동 추가 확인 필요",
+        createdAt: "2026-06-04 14:20:00", updatedAt: "2026-06-04 14:20:00"
+      },
+      {
+        id: "sample-003", isSample: true, faultDate: "2026-06-07", startTime: "22:40", endTime: "", durationMinutes: 0,
+        line: "3호선", location: "차량 객실화상 장치", facility: "객실화상", grade: "보통",
+        symptom: "지상에서 차상 저장장치 Ping 불가", cause: "게이트웨이 포트 또는 무선처리기 구간 이상 추정",
+        action: "차상 L2 및 무선처리기 전원 상태 확인 요청", parts: "", manager: "권우진",
+        status: "조치중", isRecurring: "아니오", followUp: "입고 시 포트 링크 및 게이트웨이 설정 확인", note: "운행 중 예비품 교체 어려움",
+        createdAt: "2026-06-07 23:10:00", updatedAt: "2026-06-07 23:10:00"
+      },
+      {
+        id: "sample-004", isSample: true, faultDate: "2026-06-07", startTime: "10:05", endTime: "10:35", durationMinutes: 30,
+        line: "1호선", location: "중앙로역 통신기계실", facility: "UPS", grade: "경미",
+        symptom: "UPS NetAgent fail/restore 반복 알림", cause: "네트워크 링크 상태 불안정 추정",
+        action: "스위치 포트 상태 및 케이블 체결 상태 확인 후 로그 기록", parts: "해당 없음", manager: "권우진",
+        status: "완료", isRecurring: "예", followUp: "동일 알림 발생 시 SNMP 및 포트 속도 확인", note: "Ping은 정상",
+        createdAt: "2026-06-07 10:50:00", updatedAt: "2026-06-07 10:50:00"
+      },
+      {
+        id: "sample-005", isSample: true, faultDate: "2026-06-12", startTime: "08:30", endTime: "09:15", durationMinutes: 45,
+        line: "3호선", location: "명덕역 통신실", facility: "네트워크 스위치", grade: "보통",
+        symptom: "관리망 일부 장비 접속 지연", cause: "스위치 포트 속도 협상 불안정 의심",
+        action: "포트 상태 확인 및 케이블 재체결, 장비 접속 정상 확인", parts: "LAN 케이블", manager: "권우진",
+        status: "완료", isRecurring: "아니오", followUp: "정기점검 시 포트 에러카운트 확인", note: "",
+        createdAt: "2026-06-12 09:20:00", updatedAt: "2026-06-12 09:20:00"
+      },
+      {
+        id: "sample-006", isSample: true, faultDate: "2026-06-15", startTime: "16:40", endTime: "17:30", durationMinutes: 50,
+        line: "2호선", location: "신남역 교환실", facility: "전화교환", grade: "보통",
+        symptom: "아날로그 전화 착신 불가", cause: "착신 라우트 또는 중계선 설정 이상 추정",
+        action: "동일 계열 번호 설정 비교 및 라우트 설정 확인", parts: "해당 없음", manager: "권우진",
+        status: "조치중", isRecurring: "아니오", followUp: "서버측 착신 라우트 추가 확인", note: "발신은 정상",
+        createdAt: "2026-06-15 17:40:00", updatedAt: "2026-06-15 17:40:00"
+      },
+      {
+        id: "sample-007", isSample: true, faultDate: "2026-06-18", startTime: "11:00", endTime: "11:20", durationMinutes: 20,
+        line: "1호선", location: "동대구역 무선실", facility: "무선설비", grade: "중대",
+        symptom: "TETRA 장비 TX FAIL 적색 표시", cause: "안테나 계통 또는 VSWR 이상 의심",
+        action: "장비 상태 확인 및 안테나 계통 점검 요청", parts: "", manager: "권우진",
+        status: "재점검 필요", isRecurring: "아니오", followUp: "VSWR 측정 및 급전선 상태 확인", note: "운영 영향 여부 확인 필요",
+        createdAt: "2026-06-18 11:35:00", updatedAt: "2026-06-18 11:35:00"
+      },
+      {
+        id: "sample-008", isSample: true, faultDate: "2026-06-21", startTime: "19:05", endTime: "19:55", durationMinutes: 50,
+        line: "3호선", location: "팔거역 서버랙", facility: "서버", grade: "경미",
+        symptom: "저장장치 모니터링 프로그램 자동실행 실패", cause: "Windows 자동실행 등록 누락 또는 의존성 문제 추정",
+        action: "시작프로그램 등록 상태와 VC++ 런타임 설치 상태 확인", parts: "해당 없음", manager: "권우진",
+        status: "완료", isRecurring: "아니오", followUp: "재부팅 후 자동실행 재검증", note: "수동 실행은 정상",
+        createdAt: "2026-06-21 20:05:00", updatedAt: "2026-06-21 20:05:00"
+      },
+      {
+        id: "sample-009", isSample: true, faultDate: "2026-06-24", startTime: "15:25", endTime: "16:10", durationMinutes: 45,
+        line: "2호선", location: "용산역 전송실", facility: "전송설비", grade: "보통",
+        symptom: "일부 회선 절체 이력 발생", cause: "광선로 일시 품질 저하 추정",
+        action: "PTN 알람 이력 및 광레벨 확인, 회선 상태 정상 확인", parts: "해당 없음", manager: "권우진",
+        status: "완료", isRecurring: "아니오", followUp: "반복 발생 시 광선로 점검 요청", note: "",
+        createdAt: "2026-06-24 16:20:00", updatedAt: "2026-06-24 16:20:00"
+      },
+      {
+        id: "sample-010", isSample: true, faultDate: "2026-06-29", startTime: "07:50", endTime: "08:30", durationMinutes: 40,
+        line: "3호선", location: "수성못역 역사 카메라", facility: "화상설비", grade: "경미",
+        symptom: "카메라 1대 회색 화면 표시", cause: "카메라 스트림 일시 오류 추정",
+        action: "카메라 웹 접속 확인 후 재부팅하여 영상 정상화", parts: "해당 없음", manager: "권우진",
+        status: "완료", isRecurring: "예", followUp: "동일 카메라 재발 시 펌웨어 및 PoE 포트 확인", note: "웹 접속은 가능했음",
+        createdAt: "2026-06-29 08:40:00", updatedAt: "2026-06-29 08:40:00"
+      }
+    ];
+
+    let appData = loadData();
+    let selectedIds = new Set();
+    let lastReportText = "";
+    let currentMonth = new Date(2026, 5, 1);
+    let selectedDate = todayKey();
+
+    const $ = (id) => document.getElementById(id);
+    const PIE_COLORS = ["#7db8ff", "#8fd8c8", "#ffd166", "#ff9aa2", "#c7b9ff", "#9be7a8", "#ffb86b", "#a5d8ff", "#d0ebff", "#b2f2bb"];
+
+    function nowString() {
+      return new Date().toLocaleString("ko-KR", { hour12: false });
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    function dateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    function monthKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+    }
+
+    function makeId() {
+      return "fault-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function normalizeFacility(value) {
+      return value === "CCTV/NVR" ? "화상설비" : (value || "");
+    }
+
+    function normalizeFault(f) {
+      return {
+        ...f,
+        facility: normalizeFacility(f.facility),
+        status: f.status || "접수",
+        grade: f.grade || "보통",
+        isRecurring: f.isRecurring || "아니오"
+      };
+    }
+
+    function loadData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.faults)) {
+          saved.settings = saved.settings || JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+          saved.settings.facilities = DEFAULT_SETTINGS.facilities;
+          saved.faults = saved.faults.map(normalizeFault);
+          return saved;
+        }
+      } catch {}
+
+      try {
+        const old = JSON.parse(localStorage.getItem("communicationFaultManager.v1"));
+        if (old && Array.isArray(old.faults)) {
+          const createdAt = nowString();
+          return {
+            version: "2.0.0",
+            appName: "도시철도 통신설비 장애 조치 이력 관리",
+            createdAt: old.createdAt || createdAt,
+            updatedAt: createdAt,
+            settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+            faults: old.faults.map(normalizeFault)
+          };
+        }
+      } catch {}
+
+      const createdAt = nowString();
+      return {
+        version: "2.0.0",
+        appName: "도시철도 통신설비 장애 조치 이력 관리",
+        createdAt,
+        updatedAt: createdAt,
+        settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+        faults: JSON.parse(JSON.stringify(SAMPLE_FAULTS))
+      };
+    }
+
+    function saveData() {
+      appData.updatedAt = nowString();
+      appData.settings.facilities = DEFAULT_SETTINGS.facilities;
+      appData.faults = appData.faults.map(normalizeFault);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      $("saveStatus").textContent = "저장 상태: " + appData.updatedAt + " 저장 완료";
+      renderProgramInfo();
+    }
+
+    function escapeHtml(v) {
+      return String(v ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeXml(v) {
+      return String(v ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&apos;");
+    }
+
+    function minutesToText(min) {
+      min = Number(min || 0);
+      if (!min) return "";
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      if (h && m) return `${h}시간 ${m}분`;
+      if (h) return `${h}시간`;
+      return `${m}분`;
+    }
+
+    function calcDurationMinutes(date, start, end) {
+      if (!date || !start || !end) return 0;
+      const s = new Date(`${date}T${start}:00`);
+      let e = new Date(`${date}T${end}:00`);
+      if (e < s) e.setDate(e.getDate() + 1);
+      return Math.round((e - s) / 60000);
+    }
+
+    function fillSelect(id, list, includeAll = false) {
+      const sel = $(id);
+      sel.innerHTML = "";
+      if (includeAll) {
+        const opt = document.createElement("option");
+        opt.value = "전체";
+        opt.textContent = "전체";
+        sel.appendChild(opt);
+      }
+      list.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        sel.appendChild(opt);
+      });
+    }
+
+    function initSelects() {
+      fillSelect("filterLine", appData.settings.lines, true);
+      fillSelect("filterFacility", appData.settings.facilities, true);
+      fillSelect("filterStatus", appData.settings.statuses, true);
+      fillSelect("filterGrade", appData.settings.grades, true);
+    }
+
+    function getFilters() {
+      return {
+        start: $("filterStart").value,
+        end: $("filterEnd").value,
+        line: $("filterLine").value,
+        facility: $("filterFacility").value,
+        status: $("filterStatus").value,
+        grade: $("filterGrade").value,
+        recurring: $("filterRecurring").value,
+        keyword: $("filterKeyword").value.trim().toLowerCase()
+      };
+    }
+
+    function getFilteredFaults() {
+      const f = getFilters();
+      return appData.faults.filter(item => {
+        if (f.start && item.faultDate < f.start) return false;
+        if (f.end && item.faultDate > f.end) return false;
+        if (f.line !== "전체" && item.line !== f.line) return false;
+        if (f.facility !== "전체" && item.facility !== f.facility) return false;
+        if (f.status !== "전체" && item.status !== f.status) return false;
+        if (f.grade !== "전체" && item.grade !== f.grade) return false;
+        if (f.recurring !== "전체" && item.isRecurring !== f.recurring) return false;
+        if (f.keyword) {
+          const hay = [
+            item.location, item.facility, item.symptom, item.cause, item.action,
+            item.parts, item.manager, item.followUp, item.note
+          ].join(" ").toLowerCase();
+          if (!hay.includes(f.keyword)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.faultDate + b.startTime).localeCompare(a.faultDate + a.startTime));
+    }
+
+    function getFaultsByDate(key) {
+      return appData.faults
+        .filter(f => f.faultDate === key)
+        .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+    }
+
+    function statusClass(status) {
+      if (status === "완료") return "done";
+      if (status === "조치중") return "progress";
+      if (status === "재점검 필요") return "recheck";
+      return "registered";
+    }
+
+    function rowClass(item) {
+      const list = [];
+      if (item.status === "완료") list.push("row-done");
+      else if (item.status === "조치중") list.push("row-progress");
+      else if (item.status === "재점검 필요") list.push("row-recheck");
+      else list.push("row-registered");
+      if (item.grade === "중대") list.push("row-major");
+      return list.join(" ");
+    }
+
+    function gradeBadgeClass(grade) {
+      if (grade === "중대") return "major";
+      if (grade === "보통") return "normal";
+      return "minor";
+    }
+
+    function renderSummary() {
+      const total = appData.faults.length;
+      const done = appData.faults.filter(f => f.status === "완료").length;
+      const undone = total - done;
+      const major = appData.faults.filter(f => f.grade === "중대").length;
+      const recheck = appData.faults.filter(f => f.status === "재점검 필요").length;
+      const recurring = appData.faults.filter(f => f.isRecurring === "예").length;
+      $("sumTotal").textContent = total;
+      $("sumDone").textContent = done;
+      $("sumUndone").textContent = undone;
+      $("sumMajor").textContent = major;
+      $("sumRecheck").textContent = recheck;
+      $("sumRecurring").textContent = recurring;
+    }
+
+    function renderCalendar() {
+      const calendar = $("calendar");
+      calendar.innerHTML = "";
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+      $("monthTitle").textContent = `${year}년 ${month + 1}월`;
+
+      const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+      weekdays.forEach(w => {
+        const div = document.createElement("div");
+        div.className = "weekday";
+        div.textContent = w;
+        calendar.appendChild(div);
+      });
+
+      const first = new Date(year, month, 1);
+      const start = new Date(year, month, 1 - first.getDay());
+      const today = todayKey();
+
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        const key = dateKey(d);
+        const count = getFaultsByDate(key).length;
+
+        const cell = document.createElement("div");
+        cell.className = "day";
+        if (d.getMonth() !== month) cell.classList.add("other");
+        if (key === today) cell.classList.add("today");
+        if (key === selectedDate) cell.classList.add("selected");
+        cell.dataset.date = key;
+        cell.innerHTML = `
+          <div class="date-row">
+            <span>${d.getDate()}</span>
+            <small>${key.slice(5)}</small>
+          </div>
+          <div class="count-pill ${count ? "" : "zero"}">${count}건</div>
+        `;
+        cell.addEventListener("click", () => {
+          selectedDate = key;
+          currentMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+          renderCalendar();
+          renderSelectedDate();
+        });
+        calendar.appendChild(cell);
+      }
+    }
+
+    function renderSelectedDate() {
+      const list = $("selectedDateList");
+      const faults = getFaultsByDate(selectedDate);
+      $("selectedDateTitle").textContent = `${selectedDate} 장애 내용`;
+
+      if (!faults.length) {
+        list.innerHTML = `<div class="empty">해당 날짜의 장애 이력이 없습니다.</div>`;
+        return;
+      }
+
+      list.innerHTML = faults.map(f => `
+        <div class="fault-detail">
+          <h4>${escapeHtml(f.startTime || "")} ${escapeHtml(f.location || "")} · ${escapeHtml(f.facility || "")}</h4>
+          <p>
+            <span class="badge ${gradeBadgeClass(f.grade)}">${escapeHtml(f.grade)}</span>
+            <span class="badge ${statusClass(f.status)}">${escapeHtml(f.status)}</span>
+            ${f.isRecurring === "예" ? `<span class="badge recheck">재발</span>` : ""}
+          </p>
+          <p><strong>증상:</strong> ${escapeHtml(f.symptom || "해당 없음")}</p>
+          <p><strong>조치:</strong> ${escapeHtml(f.action || "해당 없음")}</p>
+          <p><strong>원인:</strong> ${escapeHtml(f.cause || "해당 없음")}</p>
+          <p><strong>담당자:</strong> ${escapeHtml(f.manager || "미입력")}</p>
+          <div class="btn-row">
+            <button class="soft" onclick="makeSingleReport('${f.id}')">보고서</button>
+            <button class="danger" onclick="deleteFault('${f.id}')">삭제</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTable() {
+      const faults = getFilteredFaults();
+      const tbody = $("faultTableBody");
+      $("resultCount").textContent = `검색 결과: ${faults.length}건 / 전체 ${appData.faults.length}건`;
+      tbody.innerHTML = "";
+
+      if (!faults.length) {
+        tbody.innerHTML = `<tr><td colspan="11"><div class="empty">검색 결과가 없습니다.</div></td></tr>`;
+        return;
+      }
+
+      faults.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = rowClass(item);
+        const timeText = item.endTime ? `${item.startTime}~${item.endTime}<br><small>${minutesToText(item.durationMinutes)}</small>` : `${item.startTime || ""}<br><small>미복구</small>`;
+        tr.innerHTML = `
+          <td><input type="checkbox" class="row-check" data-id="${item.id}" ${selectedIds.has(item.id) ? "checked" : ""}></td>
+          <td>${escapeHtml(item.faultDate)}${item.isSample ? "<br><small>샘플</small>" : ""}</td>
+          <td>${timeText}</td>
+          <td>${escapeHtml(item.line)}</td>
+          <td>${escapeHtml(item.location)}</td>
+          <td>${escapeHtml(item.facility)}</td>
+          <td><span class="badge ${gradeBadgeClass(item.grade)}">${escapeHtml(item.grade)}</span></td>
+          <td><span class="badge ${statusClass(item.status)}">${escapeHtml(item.status)}</span></td>
+          <td>${escapeHtml(item.symptom).slice(0, 90)}${String(item.symptom).length > 90 ? "..." : ""}</td>
+          <td>${escapeHtml(item.manager)}</td>
+          <td>
+            <div class="row-actions">
+              <button class="soft" data-action="report" data-id="${item.id}">보고서</button>
+              <button class="danger" data-action="delete" data-id="${item.id}">삭제</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll(".row-check").forEach(chk => {
+        chk.addEventListener("change", e => {
+          const id = e.target.dataset.id;
+          if (e.target.checked) selectedIds.add(id);
+          else selectedIds.delete(id);
+          renderReportFromSelection(false);
+        });
+      });
+
+      tbody.querySelectorAll("button[data-action]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          if (action === "delete") deleteFault(id);
+          if (action === "report") makeSingleReport(id);
+        });
+      });
+    }
+
+    window.makeSingleReport = function(id) {
+      selectedIds = new Set([id]);
+      renderTable();
+      switchTab("stats");
+      renderReportFromSelection(true);
+    }
+
+    window.deleteFault = function(id) {
+      const f = appData.faults.find(x => x.id === id);
+      if (!f) return;
+      if (!confirm("해당 장애 이력을 삭제할까요?")) return;
+      appData.faults = appData.faults.filter(x => x.id !== id);
+      selectedIds.delete(id);
+      saveData();
+      renderAll();
+    }
+
+    function renderCharts() {
+      const faults = getFilteredFaults();
+      renderFacilityPie(faults);
+      renderChart("monthChart", countBy(faults, f => f.faultDate ? f.faultDate.slice(0, 7) : "미입력"), 12);
+      renderChart("locationChart", countBy(faults, f => f.location || "미입력"), 10);
+      const gradeStatus = {};
+      appData.settings.grades.forEach(g => gradeStatus["등급-" + g] = faults.filter(f => f.grade === g).length);
+      appData.settings.statuses.forEach(s => gradeStatus["상태-" + s] = faults.filter(f => f.status === s).length);
+      renderChart("gradeStatusChart", gradeStatus, 12);
+    }
+
+    function countBy(arr, getter) {
+      const out = {};
+      arr.forEach(item => {
+        const key = getter(item);
+        out[key] = (out[key] || 0) + 1;
+      });
+      return out;
+    }
+
+    function renderChart(id, counts, limit = 10) {
+      const el = $(id);
+      const entries = Object.entries(counts)
+        .filter(([, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, limit);
+
+      if (!entries.length) {
+        el.innerHTML = `<div class="empty">표시할 데이터가 없습니다.</div>`;
+        return;
+      }
+
+      const max = Math.max(...entries.map(([, v]) => v), 1);
+      el.innerHTML = entries.map(([label, value]) => `
+        <div class="bar-row">
+          <div class="bar-label" title="${escapeHtml(label)}">${escapeHtml(label)}</div>
+          <div class="bar-track">
+            <div class="bar" style="width:${Math.max((value / max) * 100, 6)}%">${value}</div>
+          </div>
+          <div style="font-weight:900;">${value}건</div>
+        </div>
+      `).join("");
+    }
+
+    function renderFacilityPie(faults) {
+      const pie = $("facilityPie");
+      const legend = $("facilityPieLegend");
+      const counts = countBy(faults, f => f.facility || "미입력");
+      const entries = Object.entries(counts).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const total = entries.reduce((sum, [, v]) => sum + v, 0);
+
+      if (!entries.length || total === 0) {
+        pie.className = "pie pie-empty";
+        pie.style.background = "";
+        pie.textContent = "데이터 없음";
+        legend.innerHTML = "";
+        return;
+      }
+
+      pie.className = "pie";
+      pie.textContent = "";
+      let current = 0;
+      const slices = entries.map(([label, value], idx) => {
+        const start = (current / total) * 100;
+        current += value;
+        const end = (current / total) * 100;
+        return `${PIE_COLORS[idx % PIE_COLORS.length]} ${start}% ${end}%`;
+      });
+      pie.style.background = `conic-gradient(${slices.join(", ")})`;
+
+      legend.innerHTML = entries.map(([label, value], idx) => {
+        const percent = Math.round((value / total) * 1000) / 10;
+        return `
+          <div class="legend-item">
+            <span class="legend-color" style="background:${PIE_COLORS[idx % PIE_COLORS.length]}"></span>
+            <span>${escapeHtml(label)}</span>
+            <span class="legend-value">${value}건 · ${percent}%</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getSelectedFaults() {
+      return appData.faults.filter(f => selectedIds.has(f.id));
+    }
+
+    function makeReport(faults) {
+      if (!faults.length) return "선택된 장애가 없습니다.";
+      return faults.map(f => {
+        const lines = [];
+        lines.push(`○ ${f.location || "위치 미입력"} ${f.facility || "설비 미입력"} 장애 조치`);
+        lines.push(`  - 장애일시: ${f.faultDate || ""} ${f.startTime || ""}${f.endTime ? " ~ " + f.endTime : " ~ 미복구"}`);
+        if (f.durationMinutes) lines.push(`  - 소요시간: ${minutesToText(f.durationMinutes)}`);
+        lines.push(`  - 노선: ${f.line || "미입력"}`);
+        lines.push(`  - 장애등급: ${f.grade || "미입력"}`);
+        lines.push(`  - 장애증상: ${f.symptom || "해당 없음"}`);
+        lines.push(`  - 원인: ${f.cause || "해당 없음"}`);
+        lines.push(`  - 조치내용: ${f.action || "해당 없음"}`);
+        lines.push(`  - 사용부품: ${f.parts || "해당 없음"}`);
+        lines.push(`  - 담당자: ${f.manager || "미입력"}`);
+        lines.push(`  - 처리상태: ${f.status || "미입력"}`);
+        lines.push(`  - 재발여부: ${f.isRecurring || "아니오"}`);
+        lines.push(`  - 향후조치: ${f.followUp || "해당 없음"}`);
+        if (f.note) lines.push(`  - 비고: ${f.note}`);
+        return lines.join("\n");
+      }).join("\n\n");
+    }
+
+    function renderReportFromSelection(force = false) {
+      const faults = getSelectedFaults();
+      if (force || lastReportText === "" || faults.length) {
+        lastReportText = makeReport(faults);
+        $("reportBox").textContent = lastReportText;
+      }
+    }
+
+    function renderProgramInfo() {
+      $("programInfo").innerHTML = `
+        프로그램 버전: ${escapeHtml(appData.version || "2.0.0")}<br>
+        최초 생성: ${escapeHtml(appData.createdAt || "-")}<br>
+        마지막 저장: ${escapeHtml(appData.updatedAt || "-")}<br>
+        저장 위치: 브라우저 localStorage<br>
+        저장 키: ${STORAGE_KEY}<br>
+        등록 방식: 엑셀 업로드 전용
+      `;
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderCalendar();
+      renderSelectedDate();
+      renderTable();
+      renderCharts();
+      renderProgramInfo();
+    }
+
+    function resetFilters() {
+      $("filterStart").value = "";
+      $("filterEnd").value = "";
+      $("filterLine").value = "전체";
+      $("filterFacility").value = "전체";
+      $("filterStatus").value = "전체";
+      $("filterGrade").value = "전체";
+      $("filterRecurring").value = "전체";
+      $("filterKeyword").value = "";
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
+      $(`tab-${tab}`).classList.add("active");
+      renderCharts();
+    }
+
+    function excelRowsFromFaults(faults) {
+      const rows = [[
+        "ID", "장애일자", "발생 시간", "복구 시간", "소요 시간(분)", "소요 시간",
+        "노선", "역사/위치", "설비 구분", "장애 등급", "장애 증상", "추정 원인",
+        "조치 내용", "사용 부품", "담당자", "처리 상태", "재발 여부", "향후 조치",
+        "비고", "등록일시", "수정일시"
+      ]];
+      faults.forEach(f => rows.push([
+        f.id, f.faultDate, f.startTime, f.endTime, Number(f.durationMinutes || 0), minutesToText(f.durationMinutes),
+        f.line, f.location, normalizeFacility(f.facility), f.grade, f.symptom, f.cause,
+        f.action, f.parts, f.manager, f.status, f.isRecurring, f.followUp,
+        f.note, f.createdAt, f.updatedAt
+      ]));
+      return rows;
+    }
+
+    function templateRows() {
+      return [
+        [
+          "ID", "장애일자", "발생 시간", "복구 시간", "소요 시간(분)", "소요 시간",
+          "노선", "역사/위치", "설비 구분", "장애 등급", "장애 증상", "추정 원인",
+          "조치 내용", "사용 부품", "담당자", "처리 상태", "재발 여부", "향후 조치",
+          "비고", "등록일시", "수정일시"
+        ],
+        [
+          "", "2026-06-29", "09:00", "09:40", "", "",
+          "3호선", "예시역 통신기계실", "화상설비", "보통", "예시 장애 증상", "예시 추정 원인",
+          "예시 조치 내용", "해당 없음", "담당자명", "완료", "아니오", "향후 조치 내용",
+          "비고", "", ""
+        ]
+      ];
+    }
+
+    function colName(index) {
+      let name = "";
+      while (index >= 0) {
+        name = String.fromCharCode((index % 26) + 65) + name;
+        index = Math.floor(index / 26) - 1;
+      }
+      return name;
+    }
+
+    function sheetXml(rows) {
+      const xmlRows = rows.map((row, rIdx) => {
+        const cells = row.map((cell, cIdx) => {
+          const ref = `${colName(cIdx)}${rIdx + 1}`;
+          if (typeof cell === "number") return `<c r="${ref}"><v>${cell}</v></c>`;
+          return `<c r="${ref}" t="inlineStr"><is><t>${escapeXml(cell)}</t></is></c>`;
+        }).join("");
+        return `<row r="${rIdx + 1}">${cells}</row>`;
+      }).join("");
+      const cols = Array.from({ length: rows[0].length }, (_, i) => `<col min="${i+1}" max="${i+1}" width="${i < 10 ? 16 : 28}" customWidth="1"/>`).join("");
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>${cols}</cols>
+  <sheetData>${xmlRows}</sheetData>
+</worksheet>`;
+    }
+
+    function crc32(str) {
+      const table = crc32.table || (crc32.table = (() => {
+        let c, table = [];
+        for (let n = 0; n < 256; n++) {
+          c = n;
+          for (let k = 0; k < 8; k++) c = ((c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1));
+          table[n] = c >>> 0;
+        }
+        return table;
+      })());
+      const bytes = new TextEncoder().encode(str);
+      let crc = 0 ^ (-1);
+      for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xFF];
+      return (crc ^ (-1)) >>> 0;
+    }
+
+    function uint16(v) { return [v & 255, (v >>> 8) & 255]; }
+    function uint32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+
+    function dosDateTime(date = new Date()) {
+      const time = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
+      const dosDate = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+      return { time, date: dosDate };
+    }
+
+    function makeZip(files) {
+      const encoder = new TextEncoder();
+      const fileParts = [];
+      const centralParts = [];
+      let offset = 0;
+      const dt = dosDateTime();
+
+      files.forEach(file => {
+        const nameBytes = encoder.encode(file.name);
+        const dataBytes = encoder.encode(file.content);
+        const crc = crc32(file.content);
+        const localHeader = new Uint8Array([
+          ...uint32(0x04034b50),
+          ...uint16(20), ...uint16(0), ...uint16(0),
+          ...uint16(dt.time), ...uint16(dt.date),
+          ...uint32(crc), ...uint32(dataBytes.length), ...uint32(dataBytes.length),
+          ...uint16(nameBytes.length), ...uint16(0)
+        ]);
+        fileParts.push(localHeader, nameBytes, dataBytes);
+
+        const centralHeader = new Uint8Array([
+          ...uint32(0x02014b50),
+          ...uint16(20), ...uint16(20), ...uint16(0), ...uint16(0),
+          ...uint16(dt.time), ...uint16(dt.date),
+          ...uint32(crc), ...uint32(dataBytes.length), ...uint32(dataBytes.length),
+          ...uint16(nameBytes.length), ...uint16(0), ...uint16(0),
+          ...uint16(0), ...uint16(0), ...uint32(0), ...uint32(offset)
+        ]);
+        centralParts.push(centralHeader, nameBytes);
+        offset += localHeader.length + nameBytes.length + dataBytes.length;
+      });
+
+      const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+      const endRecord = new Uint8Array([
+        ...uint32(0x06054b50), ...uint16(0), ...uint16(0),
+        ...uint16(files.length), ...uint16(files.length),
+        ...uint32(centralSize), ...uint32(offset), ...uint16(0)
+      ]);
+      return new Blob([...fileParts, ...centralParts, endRecord], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+    }
+
+    function buildXlsxBlobFromRows(rows) {
+      const files = [
+        {
+          name: "[Content_Types].xml",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`
+        },
+        {
+          name: "_rels/.rels",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`
+        },
+        {
+          name: "xl/workbook.xml",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="장애 이력" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`
+        },
+        {
+          name: "xl/_rels/workbook.xml.rels",
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>`
+        },
+        { name: "xl/worksheets/sheet1.xml", content: sheetXml(rows) }
+      ];
+      return makeZip(files);
+    }
+
+    function buildXlsxBlob(faults) {
+      return buildXlsxBlobFromRows(excelRowsFromFaults(faults));
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadXlsx(faults, prefix) {
+      if (!faults.length) return alert("다운로드할 장애 이력이 없습니다.");
+      downloadBlob(buildXlsxBlob(faults), `${prefix}_${todayKey()}.xlsx`);
+    }
+
+    function downloadJson() {
+      const backup = {
+        backupType: "communicationFaultManagerBackup",
+        version: appData.version,
+        backupCreatedAt: nowString(),
+        data: appData
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+      downloadBlob(blob, `통신설비_장애이력_JSON백업_${todayKey()}.json`);
+    }
+
+    function parseSheetXml(xmlText) {
+      const parser = new DOMParser();
+      const xml = parser.parseFromString(xmlText, "application/xml");
+      const rows = [...xml.getElementsByTagName("row")];
+      return rows.map(row => {
+        const cells = [...row.getElementsByTagName("c")];
+        return cells.map(c => {
+          const t = c.getAttribute("t");
+          if (t === "inlineStr") {
+            const txt = c.getElementsByTagName("t")[0];
+            return txt ? txt.textContent : "";
+          }
+          const v = c.getElementsByTagName("v")[0];
+          return v ? v.textContent : "";
+        });
+      });
+    }
+
+    async function readStoredXlsx(file) {
+      const buffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      const decoder = new TextDecoder("utf-8");
+      let offset = 0;
+      const files = {};
+      while (offset + 30 < bytes.length) {
+        const sig = bytes[offset] | (bytes[offset+1]<<8) | (bytes[offset+2]<<16) | (bytes[offset+3]<<24);
+        if (sig !== 0x04034b50) break;
+        const method = bytes[offset+8] | (bytes[offset+9]<<8);
+        const compressedSize = bytes[offset+18] | (bytes[offset+19]<<8) | (bytes[offset+20]<<16) | (bytes[offset+21]<<24);
+        const fileNameLength = bytes[offset+26] | (bytes[offset+27]<<8);
+        const extraLength = bytes[offset+28] | (bytes[offset+29]<<8);
+        const nameStart = offset + 30;
+        const name = decoder.decode(bytes.slice(nameStart, nameStart + fileNameLength));
+        const dataStart = nameStart + fileNameLength + extraLength;
+        const dataEnd = dataStart + compressedSize;
+        if (method !== 0) {
+          throw new Error("압축된 xlsx는 이 단일 HTML 업로드 기능에서 직접 해제할 수 없습니다. 이 프로그램에서 내려받은 템플릿 또는 다운로드 파일을 사용해주세요.");
+        }
+        files[name] = decoder.decode(bytes.slice(dataStart, dataEnd));
+        offset = dataEnd;
+      }
+      if (!files["xl/worksheets/sheet1.xml"]) throw new Error("엑셀 시트 데이터를 찾을 수 없습니다.");
+      return parseSheetXml(files["xl/worksheets/sheet1.xml"]);
+    }
+
+    function getCell(row, header, name) {
+      const index = header.indexOf(name);
+      return index >= 0 ? row[index] : "";
+    }
+
+    function faultsFromRows(rows) {
+      if (!rows || rows.length < 2) return [];
+      const header = rows[0];
+      const required = ["장애일자", "노선", "역사/위치", "설비 구분", "장애 등급", "장애 증상", "조치 내용", "담당자", "처리 상태"];
+      const missing = required.filter(h => header.indexOf(h) < 0);
+      if (missing.length) throw new Error("필수 컬럼이 없습니다: " + missing.join(", "));
+
+      return rows.slice(1).filter(r => r.some(v => String(v || "").trim())).map(r => {
+        const faultDate = getCell(r, header, "장애일자");
+        const startTime = getCell(r, header, "발생 시간");
+        const endTime = getCell(r, header, "복구 시간");
+        const durationCell = getCell(r, header, "소요 시간(분)");
+        const duration = Number(durationCell) || calcDurationMinutes(faultDate, startTime, endTime);
+        return {
+          id: getCell(r, header, "ID") || makeId(),
+          isSample: false,
+          faultDate,
+          startTime,
+          endTime,
+          durationMinutes: duration,
+          line: getCell(r, header, "노선"),
+          location: getCell(r, header, "역사/위치"),
+          facility: normalizeFacility(getCell(r, header, "설비 구분")),
+          grade: getCell(r, header, "장애 등급"),
+          symptom: getCell(r, header, "장애 증상"),
+          cause: getCell(r, header, "추정 원인"),
+          action: getCell(r, header, "조치 내용"),
+          parts: getCell(r, header, "사용 부품"),
+          manager: getCell(r, header, "담당자"),
+          status: getCell(r, header, "처리 상태"),
+          isRecurring: getCell(r, header, "재발 여부") || "아니오",
+          followUp: getCell(r, header, "향후 조치"),
+          note: getCell(r, header, "비고"),
+          createdAt: getCell(r, header, "등록일시") || nowString(),
+          updatedAt: nowString()
+        };
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    $("prevMonthBtn").addEventListener("click", () => {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+      renderCalendar();
+    });
+
+    $("nextMonthBtn").addEventListener("click", () => {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    $("resetFilterBtn").addEventListener("click", resetFilters);
+
+    ["filterStart", "filterEnd", "filterLine", "filterFacility", "filterStatus", "filterGrade", "filterRecurring", "filterKeyword"].forEach(id => {
+      $(id).addEventListener("input", renderAll);
+      $(id).addEventListener("change", renderAll);
+    });
+
+    $("checkAll").addEventListener("change", e => {
+      const faults = getFilteredFaults();
+      if (e.target.checked) faults.forEach(f => selectedIds.add(f.id));
+      else faults.forEach(f => selectedIds.delete(f.id));
+      renderTable();
+      renderReportFromSelection(false);
+    });
+
+    $("generateSelectedReportBtn").addEventListener("click", () => renderReportFromSelection(true));
+
+    $("copyReportBtn").addEventListener("click", async () => {
+      const text = $("reportBox").textContent;
+      if (!text || text === "선택된 장애가 없습니다.") return alert("복사할 보고서가 없습니다.");
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("보고서 문장을 복사했습니다.");
+      } catch {
+        alert("브라우저 보안 설정으로 복사에 실패했습니다. 보고서 영역을 직접 선택해 복사해주세요.");
+      }
+    });
+
+    $("printReportBtn").addEventListener("click", () => window.print());
+
+    $("downloadReportTxtBtn").addEventListener("click", () => {
+      const text = $("reportBox").textContent;
+      if (!text || text === "선택된 장애가 없습니다.") return alert("다운로드할 보고서가 없습니다.");
+      downloadBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), `통신설비_장애보고서_${todayKey()}.txt`);
+    });
+
+    $("downloadTemplateBtn").addEventListener("click", () => {
+      downloadBlob(buildXlsxBlobFromRows(templateRows()), `통신설비_장애이력_업로드템플릿_${todayKey()}.xlsx`);
+    });
+
+    $("downloadAllXlsxBtn").addEventListener("click", () => downloadXlsx(appData.faults, "통신설비_장애이력_전체"));
+    $("downloadFilteredXlsxBtn").addEventListener("click", () => downloadXlsx(getFilteredFaults(), "통신설비_장애이력_검색결과"));
+    $("downloadSelectedXlsxBtn").addEventListener("click", () => downloadXlsx(getSelectedFaults(), "통신설비_장애이력_선택항목"));
+
+    $("downloadJsonBtn").addEventListener("click", downloadJson);
+    $("loadJsonBtn").addEventListener("click", () => $("jsonUploadInput").click());
+
+    $("jsonUploadInput").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const obj = JSON.parse(await file.text());
+        if (obj.backupType !== "communicationFaultManagerBackup" || !obj.data || !Array.isArray(obj.data.faults)) {
+          throw new Error("이 프로그램의 백업 파일 형식이 아닙니다.");
+        }
+        if (!confirm("현재 데이터가 백업 파일 내용으로 대체됩니다. 계속할까요?")) return;
+        appData = obj.data;
+        appData.version = "2.0.0";
+        appData.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+        appData.faults = appData.faults.map(normalizeFault);
+        selectedIds.clear();
+        saveData();
+        initSelects();
+        renderAll();
+        alert("JSON 백업을 복원했습니다.");
+      } catch (err) {
+        alert("복원 실패: " + err.message);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    $("uploadXlsxBtn").addEventListener("click", async () => {
+      const file = $("xlsxUploadInput").files[0];
+      if (!file) return alert("업로드할 xlsx 파일을 선택해주세요.");
+      try {
+        const rows = await readStoredXlsx(file);
+        const faults = faultsFromRows(rows);
+        if (!faults.length) return alert("업로드할 장애 이력이 없습니다.");
+        if (!confirm(`엑셀에서 ${faults.length}건을 읽었습니다. 현재 데이터에 추가할까요?`)) return;
+        const existingIds = new Set(appData.faults.map(f => f.id));
+        faults.forEach(f => {
+          if (existingIds.has(f.id)) f.id = makeId();
+          appData.faults.push(normalizeFault(f));
+        });
+        saveData();
+        renderAll();
+        alert("엑셀 업로드를 적용했습니다.");
+      } catch (err) {
+        alert("엑셀 업로드 실패: " + err.message);
+      }
+    });
+
+    $("removeSampleBtn").addEventListener("click", () => {
+      if (!confirm("샘플 데이터를 삭제할까요?")) return;
+      appData.faults = appData.faults.filter(f => !f.isSample);
+      saveData();
+      renderAll();
+    });
+
+    $("resetAllBtn").addEventListener("click", () => {
+      if (!confirm("전체 데이터를 초기화할까요? 이 작업은 되돌릴 수 없습니다.")) return;
+      const createdAt = nowString();
+      appData = {
+        version: "2.0.0",
+        appName: "도시철도 통신설비 장애 조치 이력 관리",
+        createdAt,
+        updatedAt: createdAt,
+        settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+        faults: []
+      };
+      selectedIds.clear();
+      saveData();
+      initSelects();
+      renderAll();
+    });
+
+    function init() {
+      $("todayText").textContent = "오늘: " + todayKey();
+      const today = new Date();
+      currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      selectedDate = todayKey();
+      initSelects();
+      renderAll();
+      $("saveStatus").textContent = "저장 상태: " + (appData.updatedAt || "-");
+    }
+
+    init();
+  </script>
+</body>
+</html>
